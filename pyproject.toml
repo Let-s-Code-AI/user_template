@@ -10,3 +10,8 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 [tool.ruff.lint.per-file-ignores]
 # subprocess z listą argumentów, bez shell=True, jest tu zamierzony.
 "scripts/check.py" = ["S603"]
+# assert i subprocess w testach są zamierzone.
+"test/*" = ["S101", "S603"]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]

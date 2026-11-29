@@ -41,10 +41,26 @@ jobs:
         run: python -m pip install --quiet ruff
 
       - name: Lint
-        run: ruff check scripts
+        run: ruff check scripts test
 
       - name: Format
-        run: ruff format --check scripts
+        run: ruff format --check scripts test
+
+  pytest:
+    name: pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pytest
+        run: python -m pip install --quiet pytest
+
+      - name: Test
+        run: pytest
 
   trivy:
     name: trivy config
