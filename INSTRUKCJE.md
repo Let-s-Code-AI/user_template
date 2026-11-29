@@ -1,4 +1,4 @@
-# Instrukcja dla kursanta — Terraform + Claude Code na Azure
+# Instrukcja dla kursanta — Terraform + GitHub Copilot na Azure
 
 Masz własną, odizolowaną demo w Azure: jedną grupę zasobów (resource group) i tożsamość,
 która ma prawo tworzyć zasoby **wyłącznie** w tej grupie. Poniżej krok po kroku, jak zacząć.
@@ -7,7 +7,8 @@ która ma prawo tworzyć zasoby **wyłącznie** w tej grupie. Poniżej krok po k
 
 - `terraform` >= 1.6
 - `az` (Azure CLI)
-- `claude` (Claude Code)
+- VS Code z rozszerzeniami GitHub Copilot i Copilot Chat (albo GitHub Codespaces, gdzie wszystko jest już zainstalowane), ewentualnie `copilot` (Copilot CLI)
+- aktywna licencja GitHub Copilot na Twoim koncie GitHub
 - `jq`
 - powłoka bash (macOS/Linux od razu, na Windowsie: WSL albo Git Bash)
 
@@ -36,24 +37,27 @@ source ~/.tf-training/student03.env
 # 5. Zainicjuj Terraform
 terraform init
 
-# 6. Uruchom Claude Code
-claude
+# 6. Otwórz katalog w VS Code i włącz Copilot Chat w trybie Agent
+code .
 ```
 
 Krok 3 (`source ...`) musisz powtórzyć w **każdym nowym oknie terminala** — dane logowania
 żyją tylko w bieżącej sesji, nigdzie nie są zapisywane na stałe.
 
-Przy pierwszym uruchomieniu `claude` w tym katalogu zaakceptuj dialog zaufania do folderu.
-Bez tego Claude Code ignoruje uprawnienia zapisane w `.claude/settings.json` i będzie pytać
-o zgodę na każdą pojedynczą komendę.
+Przy pierwszym otwarciu katalogu w VS Code kliknij **Trust** (zaufaj folderowi autorów). Bez tego Copilot
+nie załaduje instrukcji i hooków z `.github/`, a ustawienia auto-zatwierdzania poleceń nie zadziałają.
+W Codespaces poświadczenia ustawiasz jako Codespaces secrets (patrz `.devcontainer/devcontainer.json`),
+więc kroki 1 i 3 pomijasz.
 
-## 4. Jak wygląda praca z Claude Code
+## 4. Jak wygląda praca z Copilotem
 
-1. Opisz agentowi, co ma zbudować (patrz przykłady od prowadzącego).
+1. Otwórz Copilot Chat, wybierz tryb **Agent** i opisz, co ma zbudować (patrz przykłady od prowadzącego).
+   Instrukcje repozytorium (`.github/copilot-instructions.md`) są dołączane automatycznie.
 2. Agent edytuje pliki `.tf` — po każdej edycji automatycznie odpala się `terraform fmt` i `validate`.
-3. Agent puszcza `terraform plan` i pokazuje Ci podsumowanie.
+3. Agent puszcza `terraform plan` i pokazuje Ci podsumowanie. Możesz też poprosić o skill `plan-review`
+   (`/plan-review` w czacie), żeby dostać recenzję planu od agenta `tf-reviewer`.
 4. **`terraform apply` wymaga Twojej zgody** — agent nie może go uruchomić z `-auto-approve`,
-   sam zatwierdzasz `yes` w terminalu.
+   zatwierdzasz go przyciskiem w czacie, a potem sam wpisujesz `yes`.
 5. Sprawdź efekt: `terraform output`, `az resource list -g $TF_VAR_resource_group_name -o table`.
 6. Na koniec ćwiczenia posprzątaj: `terraform destroy` (też zatwierdzasz sam).
 
@@ -80,7 +84,7 @@ o zgodę na każdą pojedynczą komendę.
 | `RequestDisallowedByPolicy` | Zasób jest zakazany albo region/SKU się nie zgadza — zobacz sekcję 5. |
 | `QuotaExceeded` / brak dostępnego SKU | Masz już uruchomioną 1 VM — zrób najpierw `destroy`. |
 | `AADSTS7000215` przy `az login` | Twój sekret wygasł (ważny 7 dni od wygenerowania) — zgłoś się do prowadzącego po nowy plik `.env`. |
-| Claude pyta o zgodę na `terraform plan` mimo `permissions.allow` | Nie zaakceptowałeś/aś dialogu zaufania do katalogu przy pierwszym `claude` — patrz koniec sekcji 3. |
+| Copilot pyta o zgodę na `terraform plan` albo nie stosuje się do zasad demo | Nie zaufałeś/aś folderowi w VS Code (patrz koniec sekcji 3) albo pracujesz poza trybem Agent. Sprawdź też, czy hooki są włączone w Twoim kliencie. |
 
 ## 7. Na koniec szkolenia
 

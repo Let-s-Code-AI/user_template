@@ -39,6 +39,14 @@
       ],
       "settings": {
         "terraform.experimentalFeatures.validateOnSave": true,
+        // Copilot Agent: polecenia tylko do odczytu bez pytania, apply/destroy zawsze za zgodą.
+        // (false = wymagaj potwierdzenia; twarde blokady są w .github/hooks/guard-terraform.sh)
+        "chat.tools.terminal.autoApprove": {
+          "/^terraform (init|fmt|validate|plan|show|output)\\b/": true,
+          "/^terraform state (list|show)\\b/": true,
+          "/^az\\s+\\S+.*\\s(list|show)\\b/": true,
+          "/^terraform (apply|destroy)\\b/": false
+        },
         "[terraform]": {
           "editor.defaultFormatter": "hashicorp.terraform",
           "editor.formatOnSave": true

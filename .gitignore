@@ -25,11 +25,10 @@ override.tf.json
 *.env
 credentials/
 
-# Claude Code: ustawienia lokalne
-.claude/settings.local.json
-
 # System / edytory
 .DS_Store
 .idea/
 .vscode/
 *.swp
+
+docs/

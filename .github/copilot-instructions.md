@@ -1,6 +1,7 @@
-# CLAUDE.md
+# Instrukcje dla GitHub Copilot
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Ten plik opisuje repozytorium dla Copilota (Chat/Agent w VS Code i Codespaces, Copilot CLI, cloud agent oraz
+Copilot code review).
 
 # Demo Terraform na Azure (szkolenie)
 
@@ -29,8 +30,9 @@ zapisuj do plików.
 
 ## Sposób pracy
 
-1. Zmień kod (`main.tf`, `variables.tf`, `outputs.tf`). Po każdej edycji hook uruchamia `fmt` i `validate`.
-2. `terraform plan` (albo `/plan-review`, żeby dostać recenzję planu).
+1. Zmień kod (`main.tf`, `variables.tf`, `outputs.tf`). Po każdej edycji hook uruchamia `fmt` i `validate`
+   (jeśli hooki nie działają w Twoim kliencie: `python3 scripts/check.py`).
+2. `terraform plan` (albo skill `plan-review`, żeby dostać recenzję planu).
 3. Pokaż użytkownikowi krótkie podsumowanie planu i poproś o zgodę.
 4. `terraform apply` **bez** `-auto-approve`. Użytkownik zatwierdza go sam.
 5. Zweryfikuj wynik (`terraform output`, `az resource list -g $TF_VAR_resource_group_name -o table`).
@@ -39,13 +41,13 @@ Odpowiadaj po polsku, zwięźle.
 
 ## Komendy
 
-
 ```bash
 source ~/.tf-training/studentNN.env   # w każdej nowej sesji terminala (nie czytaj tego pliku)
 terraform init
 terraform fmt -check -recursive -diff && terraform validate   # to samo robi CI (tam: init -backend=false)
 terraform plan
 ./scripts/login.sh                    # opcjonalnie: az login jako service principal (do `az resource list`)
+python3 scripts/check.py              # ruff + terraform fmt/validate (--fix naprawia formatowanie)
 ```
 
 Testów nie ma. Weryfikacją jest `fmt` + `validate` + `plan`.
@@ -61,16 +63,22 @@ Testów nie ma. Weryfikacją jest `fmt` + `validate` + `plan`.
   i ma własny VNet/NSG (port 80 otwarty). `storage.tf` bierze sufiks z `md5` ID grupy zasobów, a nie z `random_string`.
 - Alert activity log (zadanie kursantów) ma `location = "global"`, więc jest jedynym wyjątkiem od zasady `var.location`.
 
-## Automatyzacja w `.claude/`
+## Automatyzacja w `.github/`
 
-- `settings.json`: allowlista read-only komend `terraform`/`az`. `apply`/`destroy` wymagają zgody (`ask`).
-  Zablokowane są `az login/role/policy/provider`, `printenv`/`env` i odczyt `~/.tf-training/`.
-- Hooki: `guard-terraform.sh` (PreToolUse) blokuje `apply`/`destroy` z flagą auto-approve. Dopasowuje tekst
-  całego polecenia, więc daje fałszywe alarmy, gdy takie słowa są w treści heredoca. `tf-check.sh` (PostToolUse)
-  robi `fmt` + `validate` po edycji `.tf` (wymaga `jq` i wcześniejszego `terraform init`).
-- `/plan-review` uruchamia `terraform plan` i przekazuje wynik subagentowi `tf-reviewer` (tylko odczyt).
-- CI: `ci.yaml` (fmt + validate oraz job `trivy config` dla HIGH/CRITICAL, na razie tylko raportujący, na PR/push do `main`). `cd.yaml` uruchamiany ręcznie (plan, potem apply
-  za zatwierdzeniem w środowisku `production`).
+- `copilot-instructions.md`: ten plik (instrukcje repozytorium).
+- `hooks/terraform.json`: konfiguracja hooków Copilota. `guard-terraform.sh` (preToolUse) blokuje `apply`/`destroy`
+  z flagą auto-approve, wymusza pytanie o zgodę przy zwykłym `apply`/`destroy` oraz odrzuca polecenia z listy
+  zakazanych (`az login/role/policy/provider/ad/lock`, `az group create/delete`, `terraform state rm/push`,
+  `force-unlock`, `printenv`/`env`, odczyt `~/.tf-training/`). Dopasowuje tekst całego polecenia, więc daje fałszywe
+  alarmy, gdy takie słowa są w treści heredoca. `tf-check.sh` (postToolUse) robi `fmt` + `validate` po edycji `.tf`
+  (wymaga `jq` i wcześniejszego `terraform init`).
+- `agents/tf-reviewer.agent.md`: agent tylko do odczytu, recenzent planu.
+- `skills/plan-review/SKILL.md`: uruchamia `terraform plan` i przekazuje wynik agentowi `tf-reviewer`.
+- Auto-zatwierdzanie poleceń terminala (tylko odczyt: `plan`, `validate`, `az ... list/show` itd.) jest w
+  `.devcontainer/devcontainer.json` (`chat.tools.terminal.autoApprove`). `apply`/`destroy` zawsze wymagają zgody.
+- CI: `workflows/ci.yaml` (fmt + validate oraz job `trivy config` dla HIGH/CRITICAL, na razie tylko raportujący, na PR/push do `main`).
+  `workflows/cd.yaml` uruchamiany ręcznie (plan, potem apply za zatwierdzeniem w środowisku `production`).
+  `workflows/codex-review.yaml` robi code review PR-a i bierze zasady z tego pliku.
 - `INSTRUKCJE.md` to instrukcja dla kursanta (setup, zasady, typowe błędy). Przy zmianie zasad demo aktualizuj
-  ją razem z tym plikiem i z `.claude/agents/tf-reviewer.md` (ten dopuszcza więcej rozmiarów VM niż `Standard_B1s`
+  ją razem z tym plikiem i z `.github/agents/tf-reviewer.agent.md` (ten dopuszcza więcej rozmiarów VM niż `Standard_B1s`
   i nie wymienia Front Door/CDN).
