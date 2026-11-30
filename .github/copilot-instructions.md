@@ -37,6 +37,10 @@ zapisuj do plików.
 4. `terraform apply` **bez** `-auto-approve`. Użytkownik zatwierdza go sam.
 5. Zweryfikuj wynik (`terraform output`, `az resource list -g $TF_VAR_resource_group_name -o table`).
 
+Pracujemy według planu wielocommitowego. Najpierw przejrzyj repozytorium i zaproponuj kolejność commitów.
+Każdy commit ma mieć jeden cel, dać się osobno zrecenzować i pozostawić projekt w działającym stanie.
+Commituj małe zmiany.
+
 Odpowiadaj po polsku, zwięźle.
 
 ## Komendy
