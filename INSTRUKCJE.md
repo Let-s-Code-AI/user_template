@@ -1,96 +1,80 @@
-# Instrukcja dla kursanta — Terraform + GitHub Copilot na Azure
+# Student Guide — Terraform + GitHub Copilot on Azure
 
-Masz własną, odizolowaną demo w Azure: jedną grupę zasobów (resource group) i tożsamość,
-która ma prawo tworzyć zasoby **wyłącznie** w tej grupie. Poniżej krok po kroku, jak zacząć.
+You have your own isolated Azure demo: one resource group and an identity that can create resources **only** in that group. Follow the steps below to get started.
 
-## 1. Czego potrzebujesz
+## 1. What you need
 
 - `terraform` >= 1.6
 - `az` (Azure CLI)
-- VS Code z rozszerzeniami GitHub Copilot i Copilot Chat (albo GitHub Codespaces, gdzie wszystko jest już zainstalowane), ewentualnie `copilot` (Copilot CLI)
-- aktywna licencja GitHub Copilot na Twoim koncie GitHub
+- VS Code with the GitHub Copilot and Copilot Chat extensions (or GitHub Codespaces, where everything is already installed), and optionally `copilot` (Copilot CLI)
+- An active GitHub Copilot license on your GitHub account
 - `jq`
-- powłoka bash (macOS/Linux od razu, na Windowsie: WSL albo Git Bash)
+- A Bash shell (available on macOS/Linux; on Windows, use WSL or Git Bash)
 
-## 2. Co dostajesz od prowadzącego
+## 2. What your instructor provides
 
-Jeden plik `studentNN.env` (np. `student03.env`) — Twoje dane logowania. Zawiera sekret,
-więc traktuj go jak hasło: nie wysyłaj dalej, nie wklejaj do czatów ani do kodu.
+One `studentNN.env` file (e.g. `student03.env`) containing your login credentials. It contains a secret, so treat it like a password: don't share it or paste it into chats or code.
 
-## 3. Pierwsze uruchomienie
+## 3. First-time setup
 
 ```bash
-# 1. Schowaj plik z danymi logowania poza katalogiem roboczym
+# 1. Move the credentials file outside your working directory
 mkdir -p ~/.tf-training
-mv student03.env ~/.tf-training/          # podmień na swój numer
+mv student03.env ~/.tf-training/          # replace with your student number
 
-# 2. Skopiuj szablon do swojego katalogu roboczego
+# 2. Copy the template to your working directory
 cp -R student-template ~/tf-lab
 cd ~/tf-lab
 
-# 3. Wczytaj dane logowania do bieżącej sesji terminala
+# 3. Load the credentials into the current terminal session
 source ~/.tf-training/student03.env
 
-# 4. (opcjonalnie) zaloguj `az` jako Twoja tożsamość — przydatne do `az resource list` itp.
+# 4. (Optional) Sign in to `az` as your identity — useful for commands such as `az resource list`
 ./scripts/login.sh
 
-# 5. Zainicjuj Terraform
+# 5. Initialize Terraform
 terraform init
 
-# 6. Otwórz katalog w VS Code i włącz Copilot Chat w trybie Agent
+# 6. Open the directory in VS Code and enable Copilot Chat in Agent mode
 code .
 ```
 
-Krok 3 (`source ...`) musisz powtórzyć w **każdym nowym oknie terminala** — dane logowania
-żyją tylko w bieżącej sesji, nigdzie nie są zapisywane na stałe.
+Repeat step 3 (`source ...`) in **every new terminal window** — credentials are available only in the current session and are not saved permanently.
 
-Przy pierwszym otwarciu katalogu w VS Code kliknij **Trust** (zaufaj folderowi autorów). Bez tego Copilot
-nie załaduje instrukcji i hooków z `.github/`, a ustawienia auto-zatwierdzania poleceń nie zadziałają.
-W Codespaces poświadczenia ustawiasz jako Codespaces secrets (patrz `.devcontainer/devcontainer.json`),
-więc kroki 1 i 3 pomijasz.
+When you first open the directory in VS Code, click **Trust** to trust the folder's authors. Otherwise, Copilot won't load the instructions and hooks from `.github/`, and the terminal auto-approval settings won't work. In Codespaces, configure credentials as Codespaces secrets (see `.devcontainer/devcontainer.json`), so you can skip steps 1 and 3.
 
-## 4. Jak wygląda praca z Copilotem
+## 4. Working with Copilot
 
-1. Otwórz Copilot Chat, wybierz tryb **Agent** i opisz, co ma zbudować (patrz przykłady od prowadzącego).
-   Instrukcje repozytorium (`.github/copilot-instructions.md`) są dołączane automatycznie.
-2. Agent edytuje pliki `.tf` — po każdej edycji automatycznie odpala się `terraform fmt` i `validate`.
-3. Agent puszcza `terraform plan` i pokazuje Ci podsumowanie. Możesz też poprosić o skill `plan-review`
-   (`/plan-review` w czacie), żeby dostać recenzję planu od agenta `tf-reviewer`.
-4. **`terraform apply` wymaga Twojej zgody** — agent nie może go uruchomić z `-auto-approve`,
-   zatwierdzasz go przyciskiem w czacie, a potem sam wpisujesz `yes`.
-5. Sprawdź efekt: `terraform output`, `az resource list -g $TF_VAR_resource_group_name -o table`.
-6. Na koniec ćwiczenia posprzątaj: `terraform destroy` (też zatwierdzasz sam).
+1. Open Copilot Chat, select **Agent** mode, and describe what you want it to build (see the instructor's examples). Repository instructions (`.github/copilot-instructions.md`) are included automatically.
+2. The agent edits `.tf` files — `terraform fmt` and `validate` run automatically after each edit.
+3. The agent runs `terraform plan` and shows you a summary. You can also request the `plan-review` skill (`/plan-review` in chat) to have the `tf-reviewer` agent review the plan.
+4. **`terraform apply` requires your approval** — the agent cannot run it with `-auto-approve`. Approve it using the button in chat, then enter `yes` yourself.
+5. Check the result: `terraform output`, `az resource list -g $TF_VAR_resource_group_name -o table`.
+6. Clean up at the end of the exercise: `terraform destroy` (you must approve this too).
 
-## 5. Zasady demo — czego nie da się przeskoczyć
+## 5. Demo rules — what you can't bypass
 
-- Twoja grupa zasobów **już istnieje** — nie twórz jej, tylko odwołuj się do niej (`data`, nie `resource`).
-- Wszystko powstaje w regionie `westeurope` — inne regiony blokuje polityka Azure.
-- Maszyny wirtualne: tylko rozmiar `Standard_B1s`, **1 VM naraz**. Zanim postawisz kolejną,
-  zrób `terraform destroy` na poprzedniej (limit CPU w regionie jest wspólny dla wszystkich kursantów).
-- Zakazane (polityka Azure odrzuci `apply` mimo że `plan` przejdzie): Azure Firewall, Bastion,
-  VPN/ExpressRoute Gateway, Application Gateway, NAT Gateway, AKS, Databricks, Synapse,
-  Cosmos DB, Cognitive Services, Front Door/CDN i kilka innych drogich usług.
-- Nazwy, które muszą być globalnie unikalne (storage account, Key Vault...), potrzebują losowego
-  sufiksu — użyj `random_string`.
-- Nie próbuj obchodzić uprawnień ani polityk. Jeśli dostaniesz `AuthorizationFailed` albo
-  `RequestDisallowedByPolicy` — to twarda granica demo, nie błąd do "przechytrzenia".
-  Poproś agenta o tańszą/mniejszą alternatywę albo zapytaj prowadzącego.
+- Your resource group **already exists** — don't create it; refer to it using a `data` block, not a `resource` block.
+- Everything must be created in the `westeurope` region — Azure policy blocks other regions.
+- Virtual machines: only size `Standard_B1s`, **one VM at a time**. Run `terraform destroy` on the previous VM before creating another (the regional CPU limit is shared by all students).
+- Prohibited services (Azure policy will reject `apply` even if `plan` succeeds): Azure Firewall, Bastion, VPN/ExpressRoute Gateway, Application Gateway, NAT Gateway, AKS, Databricks, Synapse, Cosmos DB, Cognitive Services, Front Door/CDN, and several other expensive services.
+- Names that must be globally unique (storage accounts, Key Vaults, etc.) need a random suffix — use `random_string`.
+- Don't try to bypass permissions or policies. If you get `AuthorizationFailed` or `RequestDisallowedByPolicy`, that's a hard limit of the demo, not an error to "outsmart." Ask the agent for a cheaper/smaller alternative or contact your instructor.
 
-## 6. Typowe błędy
+## 6. Common errors
 
-| Błąd | Co to znaczy |
+| Error | What it means |
 |---|---|
-| `AuthorizationFailed` | Próbujesz coś zrobić poza swoją grupą zasobów albo na uprawnieniu, którego nie masz. |
-| `RequestDisallowedByPolicy` | Zasób jest zakazany albo region/SKU się nie zgadza — zobacz sekcję 5. |
-| `QuotaExceeded` / brak dostępnego SKU | Masz już uruchomioną 1 VM — zrób najpierw `destroy`. |
-| `AADSTS7000215` przy `az login` | Twój sekret wygasł (ważny 7 dni od wygenerowania) — zgłoś się do prowadzącego po nowy plik `.env`. |
-| Copilot pyta o zgodę na `terraform plan` albo nie stosuje się do zasad demo | Nie zaufałeś/aś folderowi w VS Code (patrz koniec sekcji 3) albo pracujesz poza trybem Agent. Sprawdź też, czy hooki są włączone w Twoim kliencie. |
+| `AuthorizationFailed` | You're trying to do something outside your resource group or use a permission you don't have. |
+| `RequestDisallowedByPolicy` | The resource is prohibited, or the region/SKU doesn't match — see section 5. |
+| `QuotaExceeded` / no available SKU | You already have one VM running — run `destroy` first. |
+| `AADSTS7000215` during `az login` | Your secret has expired (it is valid for 7 days after it is generated) — ask your instructor for a new `.env` file. |
+| Copilot asks for approval to run `terraform plan` or doesn't follow the demo rules | You haven't trusted the folder in VS Code (see the end of section 3), or you're not using Agent mode. Also check that hooks are enabled in your client. |
 
-## 7. Na koniec szkolenia
+## 7. At the end of the course
 
 ```bash
 terraform destroy
 ```
 
-Posprzątaj wszystko, co stworzyłeś/aś, zanim skończysz. Prowadzący i tak usunie całą demo
-po zajęciach, ale dobra praktyka to sprzątanie po sobie.
+Clean up everything you created before you finish. The instructor will remove the entire demo after class, but cleaning up after yourself is good practice.
