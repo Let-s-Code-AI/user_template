@@ -39,6 +39,12 @@ zapisuj do plików.
 
 Odpowiadaj po polsku, zwięźle.
 
+## Plan commitów
+
+Pracujemy według planu wielocommitowego. Najpierw przejrzyj repozytorium i zaproponuj kolejność commitów.
+Każdy commit ma mieć jeden cel, dać się osobno zrecenzować i pozostawić projekt w działającym stanie.
+Commituj małe zmiany.
+
 ## Komendy
 
 ```bash
