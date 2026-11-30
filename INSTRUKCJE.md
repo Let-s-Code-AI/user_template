@@ -93,4 +93,4 @@ terraform destroy
 ```
 
 Posprzątaj wszystko, co stworzyłeś/aś, zanim skończysz. Prowadzący i tak usunie całą demo
-po zajęciach, ale dobra praktyka to sprzątanie po sobie.
+po zajęciach, ale dobra praktyka to sprzątanie po sobie. Zrób double-check, nie popełniaj błędów.
