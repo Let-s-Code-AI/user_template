@@ -39,6 +39,20 @@ zapisuj do plików.
 
 Odpowiadaj po polsku, zwięźle.
 
+## Plan commitów
+
+Pracujemy według planu wielocommitowego. Najpierw przejrzyj repozytorium i zaproponuj kolejność commitów.
+Każdy commit ma mieć jeden cel, dać się osobno zrecenzować i pozostawić projekt w działającym stanie.
+Commituj małe zmiany.
+
+## Commity
+
+Stosuj Conventional Commits: `<typ>(<zakres>): <opis>` po angielsku.
+
+Dozwolone zakresy: `network`, `vm`, `storage`, `monitoring`, `ci`, `docs`.
+
+Zmiana wymuszająca odtworzenie zasobu wymaga `!` oraz stopki `BREAKING CHANGE`.
+
 ## Komendy
 
 ```bash
